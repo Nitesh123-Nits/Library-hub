@@ -48,7 +48,7 @@ public class IdempotentMethodVerifier implements SmartInitializingSingleton {
                 .map(Advisor::getAdvice).anyMatch(IdempotentInterceptor.class::isInstance);
         if (!intercepted || Modifier.isPrivate(modifiers) || Modifier.isFinal(modifiers)) {
             throw new IllegalStateException("@Idempotent has no effect on " + method
-                    + ": the method must not be private or final, and spring.aop.auto must not be false");
+                    + ": the method must not be private or final, and Spring must proxy the controller (check spring.aop.auto)");
         }
         ResolvableType result = ResolvableType.forMethodReturnType(method.getMethod());
         if (ResponseEntity.class.isAssignableFrom(result.toClass())) {

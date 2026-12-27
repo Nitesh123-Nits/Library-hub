@@ -5,6 +5,7 @@ import io.libraryhub.idempotency.store.IdempotencyStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,7 +30,9 @@ class IdempotentMethodVerifierTest {
     void refusesToStartWhenAMethodCannotBeProtected() {
         assertThatThrownBy(() -> start(Async.class)).hasStackTraceContaining("not asynchronous");
         assertThatThrownBy(() -> start(Private.class)).hasStackTraceContaining("must not be private or final");
-        assertThatThrownBy(() -> start(Good.class, "--spring.aop.auto=false")).hasStackTraceContaining("spring.aop.auto");
+        assertThatThrownBy(() -> start(Good.class, "--spring.aop.auto=false",
+                "--spring.autoconfigure.exclude=" + TransactionAutoConfiguration.class.getName())) // it would create the proxy too
+                .hasStackTraceContaining("spring.aop.auto");
     }
 
     private static ConfigurableApplicationContext start(Class<?> controller, String... arguments) {
