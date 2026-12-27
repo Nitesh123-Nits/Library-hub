@@ -53,6 +53,17 @@ jobs:
           cache-dependency-path: ${{ matrix.library }}/**/pom.xml
       - run: mvn verify
         working-directory: ${{ matrix.library }}
+      - name: Start the packaged sample
+        run: |
+          java -jar "$LIBRARY"/*-sample/target/*.jar > sample.log 2>&1 &
+          for _ in $(seq 60); do
+            grep -q 'Started SampleApplication' sample.log && exit 0
+            kill -0 $! 2> /dev/null || break
+            sleep 1
+          done
+          cat sample.log; exit 1
+        env:
+          LIBRARY: ${{ matrix.library }}
       - name: Keep the runnable sample
         if: matrix.java == 17
         uses: actions/upload-artifact@v4
