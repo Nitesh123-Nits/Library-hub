@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Maven Central limits busy CI networks (HTTP 429): wait and retry instead of failing
+  MAVEN_ARGS: -B -ntp -Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.interval=10000
+
 jobs:
   libraries:
     runs-on: ubuntu-latest
@@ -46,5 +50,6 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
-      - run: mvn -B -ntp verify
+          cache-dependency-path: ${{ matrix.library }}/**/pom.xml
+      - run: mvn verify
         working-directory: ${{ matrix.library }}

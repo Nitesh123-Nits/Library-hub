@@ -9,6 +9,10 @@ permissions:
   contents: read
   packages: write
 
+env:
+  # Maven Central limits busy CI networks (HTTP 429): wait and retry instead of failing
+  MAVEN_ARGS: -B -ntp -Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.interval=10000
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -28,9 +32,9 @@ jobs:
           echo "VERSION=${GITHUB_REF_NAME##*-v}" >> "$GITHUB_ENV"
       - name: Set version
         working-directory: ${{ env.LIBRARY }}
-        run: mvn -B -ntp org.codehaus.mojo:versions-maven-plugin:2.18.0:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
+        run: mvn org.codehaus.mojo:versions-maven-plugin:2.18.0:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
       - name: Test and publish
         working-directory: ${{ env.LIBRARY }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: mvn -B -ntp deploy -DdeployAtEnd=true -DaltDeploymentRepository="github::https://maven.pkg.github.com/${GITHUB_REPOSITORY,,}"
+        run: mvn deploy -DdeployAtEnd=true -DaltDeploymentRepository="github::https://maven.pkg.github.com/${GITHUB_REPOSITORY,,}"
