@@ -1,7 +1,7 @@
 # Transaction Guard
 
 Finds the bug that empties a database connection pool: calling another system while a transaction is open.
-It **fails your tests**, and **warns in production**. Java 17+, Spring Boot 3.2 or later in the 3.x line.
+It **fails your tests**, and **warns in production**. Java 17+. Tested with Spring Boot 3.5; needs at least 3.2, and does not support 4.x yet.
 
 ```java
 @Transactional
