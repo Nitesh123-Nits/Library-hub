@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:sample;MODE=MySQL;DB_CLOSE_DELAY=-1
+  sql:
+    init:
+      schema-locations: classpath:outbox/schema-mysql.sql, classpath:sample-schema.sql   # demo only; use Flyway or Liquibase
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      auto-offset-reset: earliest

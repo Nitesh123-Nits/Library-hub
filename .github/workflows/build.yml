@@ -15,12 +15,24 @@ jobs:
       names: ${{ steps.find.outputs.names }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - id: find
-        name: Find libraries (top-level folders with a pom.xml)
-        run: echo "names=$(ls */pom.xml | xargs -n1 dirname | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+        name: Find libraries that changed (all of them, if the workflows did)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          all=$(ls */pom.xml | xargs -n1 dirname)
+          if ! changed=$(git diff --name-only "$BASE" HEAD 2>/dev/null) || grep -q '^\.github/' <<< "$changed"; then
+            names=$all
+          else
+            names=$(for library in $all; do grep -q "^$library/" <<< "$changed" && echo "$library"; done || true)
+          fi
+          echo "names=$(jq -Rnc '[inputs | select(. != "")]' <<< "$names")" >> "$GITHUB_OUTPUT"
 
   build:
     needs: libraries
+    if: needs.libraries.outputs.names != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
