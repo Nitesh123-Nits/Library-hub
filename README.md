@@ -9,6 +9,7 @@ with its own version, tests and README.
 |---|---|---|
 | [pii-shield](pii-shield) | Masks PAN, Aadhaar, mobile, account numbers and secrets in logs and API responses | Java 17+, Spring Boot 3.x |
 | [idempotency-starter](idempotency-starter) | `@Idempotent` for controllers: a retried or double-clicked request runs once and gets the same response | Java 17+, Spring Boot 3.x, MySQL or PostgreSQL |
+| [audit-trail](audit-trail) | `@Audited` for services: who changed what, before and after, in the same transaction, with tamper detection | Java 17+, Spring Boot 3.x, MySQL or PostgreSQL |
 
 ## Use a library
 

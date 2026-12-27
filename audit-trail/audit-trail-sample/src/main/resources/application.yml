@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:sample;MODE=MySQL;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
+    defer-datasource-initialization: true
+  sql:
+    init:
+      schema-locations: classpath:audit-trail/schema-mysql.sql   # demo only; use Flyway or Liquibase
+
+audit-trail:
+  active-key: demo
+  keys:
+    demo: ZGVtby1vbmx5LXNlY3JldC1kby1ub3QtdXNlLWluLXByb2R1Y3Rpb24=   # demo only; load real keys from your secret store
