@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>PII Shield playground</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f5; --card:#fff; --ink:#1c2420; --dim:#5b665f; --line:#d9ded9; --accent:#0b6b4f; --warn:#a33a1f; --code:#eef1ee; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131816; --card:#1b221f; --ink:#e6ece8; --dim:#9aa79f; --line:#303a35; --accent:#5cc7a0; --warn:#f09477; --code:#121715; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:0 0 4px; } h3 { font-size:15px; margin:0; }
+  p { margin:0 0 12px; color:var(--dim); }
+  #status { display:inline-block; font-weight:600; margin-bottom:24px; color:var(--accent); } #status.off { color:var(--warn); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:14px; }
+  label { font-size:14px; color:var(--dim); display:block; }
+  input, textarea { width:100%; margin-top:4px; padding:9px 10px; font:15px ui-monospace, Consolas, monospace; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:6px; }
+  textarea { min-height:120px; resize:vertical; }
+  button { font:600 15px system-ui, sans-serif; padding:9px 16px; margin:0 8px 8px 0; border-radius:6px; border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer; }
+  button.main { background:var(--accent); color:var(--card); }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .results { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:12px; }
+  .results > div, .wide { min-width:0; } .results p, .wide p { font-size:14px; margin:0 0 6px; }
+  .wide { margin-top:16px; }
+  pre { margin:0; padding:12px; min-height:52px; background:var(--code); border-radius:6px; font:13px/1.55 ui-monospace, Consolas, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PII Shield playground</h1>
+  <p>Type data that looks personal and see where it ends up. Use made-up values, not real customer data.</p>
+  <div id="status" role="status">Checking…</div>
+
+  <section>
+    <h2>1. Apply for a loan</h2>
+    <p>The code logs the whole request carelessly, answers you, and calls a credit bureau.</p>
+    <form id="loan">
+      <div class="fields">
+        <label>Customer name <input name="customerName" value="Asha Rao"></label>
+        <label>PAN <input name="pan" value="ABCPE1234F"></label>
+        <label>Mobile <input name="mobile" value="9876543210"></label>
+        <label>Account number <input name="accountNumber" value="12345678901"></label>
+        <label>Amount <input name="amount" type="number" value="50000"></label>
+      </div>
+      <button class="main">Apply</button>
+      <button type="button" id="fail">Make it fail (amount 0)</button>
+    </form>
+    <div class="results">
+      <div><h3>API response</h3><p>What the browser received<span class="on">: masked</span>.</p><pre id="response"></pre></div>
+      <div><h3>Credit bureau received</h3><p>A partner needs the real values, so this is never masked.</p><pre id="partner"></pre></div>
+    </div>
+    <div class="wide"><h3>Application log</h3><p>The actual lines this application wrote<span class="on">: masked, stack traces included</span>.</p><pre id="log"></pre></div>
+  </section>
+
+  <section>
+    <h2>2. Try any text</h2>
+    <p>Paste a log line, JSON, XML or a URL. The application logs it<span class="on">, and the library masks it</span>.</p>
+    <label>Your text <textarea id="text">{"accountNumber":12345678901,"otp":"482913","email":"asha@example.com"}
+Authorization: Bearer abc.def.ghi
+&lt;beneAcc&gt;123456789012&lt;/beneAcc&gt; customer CUST-123456 paid from 9876543210@ybl
+loan 88213 approved, traceId=4bf92f3577b34da6a3ce929d0e0e4736</textarea></label>
+    <div style="margin-top:12px"><button class="main" id="mask">Mask it</button></div>
+    <div class="wide"><h3>Result</h3><pre id="masked"></pre></div>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const text = async (url, options) => (await fetch(url, options)).text();
+  const pretty = body => { try { return JSON.stringify(JSON.parse(body), null, 2); } catch { return body; } };
+  const guarded = work => async event => {
+    event.preventDefault();
+    try { await work(); } catch { $('status').className = 'off'; $('status').textContent = 'No answer from the application. Is it still running?'; }
+  };
+
+  async function apply(amount) {
+    const request = Object.fromEntries(new FormData($('loan')));
+    request.amount = amount ?? Number(request.amount);
+    await fetch('/playground/logs', { method: 'DELETE' });
+    $('response').textContent = pretty(await text('/loan-applications',
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) }));
+    $('partner').textContent = request.amount > 0 ? pretty(await text('/partner/credit-bureau')) : 'Not called: the application failed first.';
+    $('log').textContent = await text('/playground/logs');
+  }
+
+  $('loan').addEventListener('submit', guarded(() => apply()));
+  $('fail').addEventListener('click', guarded(() => apply(0)));
+  $('mask').addEventListener('click', guarded(async () => {
+    $('masked').textContent = await text('/playground/mask', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: $('text').value });
+  }));
+
+  fetch('/playground/status').then(r => r.json()).then(({ shieldOn }) => {
+    $('status').className = shieldOn ? '' : 'off';
+    document.querySelectorAll('.on').forEach(caption => caption.hidden = !shieldOn);
+    $('status').textContent = shieldOn ? 'PII Shield is on' : 'PII Shield is OFF: this is what your services leak without it';
+  });
+</script>
+</body>
+</html>

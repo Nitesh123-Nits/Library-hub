@@ -10,13 +10,8 @@ after:  Received LoanApplicationRequest[customerName=A*** R***, pan=XXXXXX234F, 
 
 ## Try it
 
-```bash
-mvn clean install
-java -jar pii-shield-sample/target/pii-shield-sample-0.1.0-SNAPSHOT.jar
-
-curl -s localhost:8080/loan-applications -H 'Content-Type: application/json' -d \
- '{"customerName":"Asha Rao","pan":"ABCPE1234F","mobile":"9876543210","accountNumber":"12345678901","amount":50000}'
-```
+The [playground](pii-shield-sample) is a small app with a web page that shows your input next to the real logs, API
+response and partner call. See its [guide](pii-shield-sample/README.md).
 
 ## Use it
 
@@ -24,9 +19,11 @@ curl -s localhost:8080/loan-applications -H 'Content-Type: application/json' -d 
 <dependency>
   <groupId>io.piishield</groupId>
   <artifactId>pii-shield-spring-boot-starter</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
 </dependency>
 ```
+
+See [how to reach the package](../README.md#use-a-library), or run `mvn clean install` here and use `0.1.0-SNAPSHOT`.
 
 **Logs** need no code. **Responses** are masked where you say so:
 

@@ -18,14 +18,23 @@ class LoanApplicationController {
 
     private static final Logger log = LoggerFactory.getLogger(LoanApplicationController.class);
 
+    private final CreditBureauClient creditBureau;
+
+    LoanApplicationController(CreditBureauClient creditBureau) {
+        this.creditBureau = creditBureau;
+    }
+
     @PostMapping
     LoanApplicationResponse apply(@RequestBody LoanApplicationRequest request) {
         log.info("Received {}", request); // a careless log line, on purpose
         if (request.amount() <= 0) {
             throw new IllegalArgumentException("Invalid amount for PAN " + request.pan());
         }
-        return new LoanApplicationResponse("APP-1", request.customerName(), request.pan(), request.mobile(),
+        LoanApplicationResponse response = new LoanApplicationResponse("APP-1", request.customerName(), request.pan(), request.mobile(),
                 request.accountNumber(), request.amount());
+        // The same object with @Sensitive fields goes to a partner, who must get the real values
+        creditBureau.check(response);
+        return response;
     }
 
     @ExceptionHandler

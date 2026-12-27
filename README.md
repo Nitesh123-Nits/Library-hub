@@ -12,6 +12,12 @@ with its own version, tests and README.
 | [audit-trail](audit-trail) | `@Audited` for services: who changed what, before and after, in the same transaction, with tamper detection | Java 17+, Spring Boot 3.x, MySQL or PostgreSQL |
 | [outbox-starter](outbox-starter) | Transactional outbox and inbox: Kafka events are never lost, and each is handled once | Java 17+, Spring Boot 3.x, Kafka, MySQL or PostgreSQL |
 
+## Try PII Shield in two minutes
+
+Download `pii-shield-playground.jar` from the latest PII Shield [release](https://github.com/Nitesh123-Nits/library-hub/releases)
+that has it, run `java -jar pii-shield-playground.jar`, and open http://localhost:8080.
+Details are in the [playground guide](pii-shield/pii-shield-sample/README.md).
+
 ## Use a library
 
 Libraries are published to GitHub Packages, which needs a token even for public packages.

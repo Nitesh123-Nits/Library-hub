@@ -6,7 +6,7 @@ on:
     tags: ['*-v[0-9]*']
 
 permissions:
-  contents: read
+  contents: write # to attach the sample to the release
   packages: write
 
 env:
@@ -38,3 +38,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: mvn deploy -DdeployAtEnd=true -DaltDeploymentRepository="github::https://maven.pkg.github.com/${GITHUB_REPOSITORY,,}"
+      - name: Attach the runnable sample to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$LIBRARY $VERSION" --notes ""
+          gh release upload "$GITHUB_REF_NAME" "$LIBRARY"/*-sample/target/*.jar --clobber

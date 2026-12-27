@@ -1,6 +1,10 @@
 spring:
   application:
-    name: pii-shield-sample
+    name: pii-shield-playground
+
+server:
+  address: 127.0.0.1   # this page shows unmasked data on purpose, so only this computer may open it
+  port: 8080
 
 pii-shield:
   keys:
