@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: pii-shield-sample
+
+pii-shield:
+  keys:
+    account-number: [ beneAcc ]        # field names your partners use
+  custom-patterns:
+    - type: secret
+      regex: "CUST-[0-9]{6}"

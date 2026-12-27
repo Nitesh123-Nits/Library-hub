@@ -1,0 +1,55 @@
+# Library Hub
+
+[![Build](https://github.com/Nitesh123-Nits/library-hub/actions/workflows/build.yml/badge.svg)](https://github.com/Nitesh123-Nits/library-hub/actions/workflows/build.yml)
+
+Reusable Java and Spring Boot libraries for backend services. Each top-level folder is one independent Maven project
+with its own version, tests and README.
+
+| Library | What it does | Needs |
+|---|---|---|
+| [pii-shield](pii-shield) | Masks PAN, Aadhaar, mobile, account numbers and secrets in logs and API responses | Java 17+, Spring Boot 3.x |
+
+## Use a library
+
+Libraries are published to GitHub Packages, which needs a token even for public packages.
+
+1. Create a GitHub personal access token (classic) with only `read:packages`, and add it to `~/.m2/settings.xml`:
+
+   ```xml
+   <servers>
+     <server>
+       <id>library-hub</id>
+       <username>YOUR_GITHUB_USERNAME</username>
+       <password>${env.GITHUB_PACKAGES_TOKEN}</password>
+     </server>
+   </servers>
+   ```
+
+2. Add the repository and the library to your service's `pom.xml`:
+
+   ```xml
+   <repositories>
+     <repository>
+       <id>library-hub</id>
+       <url>https://maven.pkg.github.com/nitesh123-nits/library-hub</url>
+     </repository>
+   </repositories>
+
+   <dependency>
+     <groupId>io.piishield</groupId>
+     <artifactId>pii-shield-spring-boot-starter</artifactId>
+     <version>0.1.0</version>
+   </dependency>
+   ```
+
+Without a token, build it locally: `cd pii-shield && mvn clean install`, then use version `0.1.0-SNAPSHOT`.
+
+## Add a library
+
+1. Create a top-level folder with a `pom.xml` and a README. CI finds it by itself.
+2. Add a row to the table above.
+3. Release with a tag named `<folder>-v<version>`:
+
+   ```bash
+   git tag pii-shield-v0.1.0 && git push origin pii-shield-v0.1.0
+   ```
