@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Unique ID playground</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f5; --card:#fff; --ink:#1c2420; --dim:#5b665f; --line:#d9ded9; --accent:#0b6b4f; --warn:#a33a1f; --code:#eef1ee; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131816; --card:#1b221f; --ink:#e6ece8; --dim:#9aa79f; --line:#303a35; --accent:#5cc7a0; --warn:#f09477; --code:#121715; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:0 0 4px; } h3 { font-size:15px; margin:0; }
+  p { margin:0 0 12px; color:var(--dim); }
+
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:14px; }
+  label { font-size:14px; color:var(--dim); display:block; }
+  input, select { width:100%; margin-top:4px; padding:9px 10px; font:15px ui-monospace, Consolas, monospace; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:6px; }
+  .check { display:flex; gap:8px; align-items:center; margin-bottom:14px; color:var(--ink); } .check input { width:auto; margin:0; }
+  #message { font-weight:600; margin:4px 0 12px; color:var(--accent); } #message.off { color:var(--warn); }
+  button { font:600 15px system-ui, sans-serif; padding:9px 16px; margin:0 8px 8px 0; border-radius:6px; border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer; }
+  button.main { background:var(--accent); color:var(--card); }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .results { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:12px; }
+  .results > div, .wide { min-width:0; } .results p, .wide p { font-size:14px; margin:0 0 6px; }
+  .wide { margin-top:16px; }
+  pre { margin:0; padding:12px; min-height:52px; background:var(--code); border-radius:6px; font:13px/1.55 ui-monospace, Consolas, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Unique ID playground</h1>
+  <p>Choose what your column or partner accepts. The library uses the shortest length in that range that is safe, or refuses and says why.</p>
+  <section>
+    <form id="form">
+      <div class="fields">
+        <label>Kind
+          <select name="strategy">
+            <option value="RANDOM">Random</option>
+            <option value="TIME_ORDERED">Time-ordered</option>
+            <option value="SNOWFLAKE">Snowflake number</option>
+          </select></label>
+        <label>Characters
+          <select name="alphabet">
+            <option value="base32">BASE32: easy to read</option>
+            <option value="digits">DIGITS: numbers only</option>
+            <option value="hex">HEX</option>
+            <option value="base36">BASE36: A-Z and 0-9</option>
+            <option value="base62">BASE62: shortest</option>
+          </select></label>
+        <label>Prefix <input name="prefix" value="LN" maxlength="20"></label>
+        <label>Shortest length (4 or more) <input name="minLength" type="number" min="4" max="128" value="10" required></label>
+        <label>Longest length (128 or less) <input name="maxLength" type="number" min="4" max="128" value="20" required></label>
+        <label>IDs you will ever make <input name="expectedIds" type="number" min="1" max="1000000000000000" value="1000000000" required></label>
+      </div>
+      <label class="check"><input type="checkbox" name="checkedByDatabase"> My column has a unique constraint and my code retries, so shorter IDs are fine</label>
+      <button class="main">Generate 10 IDs</button>
+    </form>
+    <div id="message" role="status"></div>
+    <div class="results">
+      <div><h3>IDs</h3><pre id="ids"></pre></div>
+      <div><h3>Same settings in application.yml</h3><pre id="yaml"></pre></div>
+    </div>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const characters = {
+    digits: '0123456789', hex: '0123456789abcdef', base32: '0123456789ABCDEFGHJKMNPQRSTVWXYZ', base36: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    base62: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+  };
+
+  function yaml(s) {
+    const snowflake = s.strategy === 'SNOWFLAKE';
+    return ['unique-id:', snowflake && '  node-id: ${NODE_ID}   # different on every instance', '  generators:', '    my-id:',
+      s.strategy !== 'RANDOM' && `      strategy: ${s.strategy.toLowerCase().replace('_', '-')}`,
+      s.prefix && `      prefix: "${s.prefix}"`, !snowflake && `      alphabet: ${s.alphabet}`,
+      `      min-length: ${s.minLength}`, `      max-length: ${s.maxLength}`,
+      !snowflake && `      expected-ids: ${s.expectedIds}`, !snowflake && s.checkedByDatabase && '      checked-by-database: true'
+    ].filter(Boolean).join('\n');
+  }
+
+  async function generate() {
+    const form = Object.fromEntries(new FormData($('form')));
+    const settings = { ...form, characters: characters[form.alphabet], minLength: +form.minLength, maxLength: +form.maxLength,
+      expectedIds: +form.expectedIds, checkedByDatabase: 'checkedByDatabase' in form };
+    $('yaml').textContent = yaml(settings);
+    try {
+      const response = await fetch('/playground/ids', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) });
+      const result = await response.json();
+      $('message').className = response.ok ? '' : 'off';
+      $('message').textContent = response.ok ? `Every ID has ${result.length} characters` : result.detail ?? 'These settings could not be read';
+      $('ids').textContent = response.ok ? result.ids.join('\n') : '';
+    } catch {
+      $('message').className = 'off';
+      $('message').textContent = 'No answer from the application. Is it still running?';
+    }
+  }
+
+  $('form').addEventListener('submit', event => { event.preventDefault(); generate(); });
+  generate();
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ with its own version, tests and README.
 | [idempotency-starter](idempotency-starter) | `@Idempotent` for controllers: a retried or double-clicked request runs once and gets the same response | Java 17+, Spring Boot 3.x, MySQL or PostgreSQL |
 | [audit-trail](audit-trail) | `@Audited` for services: who changed what, before and after, in the same transaction, with tamper detection | Java 17+, Spring Boot 3.x, MySQL or PostgreSQL |
 | [outbox-starter](outbox-starter) | Transactional outbox and inbox: Kafka events are never lost, and each is handled once | Java 17+, Spring Boot 3.x, Kafka, MySQL or PostgreSQL |
+| [unique-id](unique-id) | Unique IDs in the length you need, 4 to 128 characters; refuses lengths that are not safe | Java 17+; Spring Boot 3.x optional |
 
 ## Try PII Shield in two minutes
 

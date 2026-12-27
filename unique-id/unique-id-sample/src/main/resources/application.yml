@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: unique-id-playground
+
+server:
+  address: 127.0.0.1
+  port: 8080
+
+unique-id:
+  generators:
+    loan:                     # LN + 16 random characters
+      prefix: LN
+      min-length: 10
+      max-length: 20
+    bank-reference:           # a partner that accepts only 12 digits
+      alphabet: digits
+      length: 12
+      checked-by-database: true
