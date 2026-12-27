@@ -17,13 +17,13 @@ response and partner call. See its [guide](pii-shield-sample/README.md).
 
 ```xml
 <dependency>
-  <groupId>io.piishield</groupId>
+  <groupId>io.github.nitesh123-nits</groupId>
   <artifactId>pii-shield-spring-boot-starter</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 
-See [how to reach the package](../README.md#use-a-library), or run `mvn clean install` here and use `0.1.0-SNAPSHOT`.
+See [how to reach the package](../README.md#use-a-library), or run `mvn clean install` here and use `0.2.0-SNAPSHOT`.
 
 **Logs** need no code. **Responses** are masked where you say so:
 

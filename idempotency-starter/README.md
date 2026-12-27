@@ -15,9 +15,9 @@ PaymentResponse pay(@RequestBody PaymentRequest request) { ... }
 
    ```xml
    <dependency>
-     <groupId>io.libraryhub</groupId>
+     <groupId>io.github.nitesh123-nits</groupId>
      <artifactId>idempotency-spring-boot-starter</artifactId>
-     <version>0.1.0</version>
+     <version>0.2.0</version>
    </dependency>
    ```
 
@@ -119,7 +119,7 @@ leave the row and fix the order. Alert on this query, and on `Outcome unknown` i
 
 ```bash
 mvn clean install
-java -jar idempotency-sample/target/idempotency-sample-0.1.0-SNAPSHOT.jar
+java -jar idempotency-sample/target/idempotency-sample-0.2.0-SNAPSHOT.jar
 
 # run twice: the same paymentId comes back
 curl -i localhost:8080/payments -H 'Content-Type: application/json' -H 'X-Customer-Id: C-1' \

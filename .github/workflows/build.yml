@@ -53,6 +53,24 @@ jobs:
           cache-dependency-path: ${{ matrix.library }}/**/pom.xml
       - run: mvn verify
         working-directory: ${{ matrix.library }}
+      - name: Rehearse a Maven Central release (throwaway key, no upload)
+        if: matrix.java == 17
+        working-directory: ${{ matrix.library }}
+        env:
+          MAVEN_GPG_PASSPHRASE: rehearsal
+        run: |
+          gpg --batch --quiet --passphrase "$MAVEN_GPG_PASSPHRASE" --quick-gen-key rehearsal@example.com default default 1d
+          mvn org.codehaus.mojo:versions-maven-plugin:2.18.0:set -DnewVersion=0.0.1 -DgenerateBackupPoms=false -q
+          mvn clean deploy -Prelease -DskipTests -Dcentral.rehearsal=true
+          bundle=$(find . -name central-bundle.zip)
+          unzip -l "$bundle" | awk 'NR > 3 && $4 { print $4 }' | sort | tee bundle.txt
+          for jar in $(grep -E '0\.0\.1\.jar$' bundle.txt); do
+            for file in "$jar" "${jar%.jar}-sources.jar" "${jar%.jar}-javadoc.jar" "${jar%.jar}.pom"; do
+              grep -qx "$file.asc" bundle.txt || { echo "Not signed or missing: $file"; exit 1; }
+            done
+          done
+          grep -qE '0\.0\.1\.jar$' bundle.txt
+          ! grep -E 'sample' bundle.txt
       - name: Start the packaged sample
         run: |
           java -jar "$LIBRARY"/*-sample/target/*.jar > sample.log 2>&1 &

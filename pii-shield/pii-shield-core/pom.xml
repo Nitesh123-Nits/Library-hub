@@ -3,11 +3,13 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.piishield</groupId>
+    <groupId>io.github.nitesh123-nits</groupId>
     <artifactId>pii-shield-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.2.0-SNAPSHOT</version>
   </parent>
   <artifactId>pii-shield-core</artifactId>
+  <name>PII Shield: the library without Spring</name>
+  <description>Masks PAN, Aadhaar, mobile, account numbers and secrets in the logs and API responses of Spring Boot services.</description>
   <dependencies>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.assertj</groupId><artifactId>assertj-core</artifactId><scope>test</scope></dependency>

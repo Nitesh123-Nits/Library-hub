@@ -21,9 +21,9 @@ public void changeLimit(String loanId, BigDecimal newLimit, String reason) { ...
 
    ```xml
    <dependency>
-     <groupId>io.libraryhub</groupId>
+     <groupId>io.github.nitesh123-nits</groupId>
      <artifactId>audit-trail-spring-boot-starter</artifactId>
-     <version>0.1.0-SNAPSHOT</version>
+     <version>0.2.0</version>
    </dependency>
    ```
 
@@ -115,7 +115,7 @@ flowchart LR
 
 ```bash
 mvn clean install
-java -jar audit-trail-sample/target/audit-trail-sample-0.1.0-SNAPSHOT.jar
+java -jar audit-trail-sample/target/audit-trail-sample-0.2.0-SNAPSHOT.jar
 
 curl -X PUT localhost:8080/loans/L-1/limit -H 'Content-Type: application/json' -H 'X-Ops-User: ops-7' \
   -d '{"limit":75000,"reason":"salary revised"}'

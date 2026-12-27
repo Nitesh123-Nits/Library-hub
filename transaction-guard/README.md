@@ -30,13 +30,13 @@ Add one dependency. There is nothing to configure.
 
 ```xml
 <dependency>
-  <groupId>io.libraryhub</groupId>
+  <groupId>io.github.nitesh123-nits</groupId>
   <artifactId>transaction-guard-spring-boot-starter</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 
-See [how to reach the package](../README.md#use-a-library), or run `mvn clean install` here and use `0.1.0-SNAPSHOT`.
+See [how to reach the package](../README.md#use-a-library), or run `mvn clean install` here and use `0.2.0-SNAPSHOT`.
 Now run your existing tests.
 
 ## What it sees

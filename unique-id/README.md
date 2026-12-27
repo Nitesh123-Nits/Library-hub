@@ -20,13 +20,13 @@ String id = uniqueIds.next("loan");   // LNR45XBFNJWSJHFNWZ
 ## Quick start with Spring Boot
 
 1. Add the dependency. See [how to reach the package](../README.md#use-a-library), or run `mvn clean install` here and
-   use `0.1.0-SNAPSHOT`.
+   use `0.2.0-SNAPSHOT`.
 
    ```xml
    <dependency>
-     <groupId>io.libraryhub</groupId>
+     <groupId>io.github.nitesh123-nits</groupId>
      <artifactId>unique-id-spring-boot-starter</artifactId>
-     <version>0.1.0</version>
+     <version>0.2.0</version>
    </dependency>
    ```
 

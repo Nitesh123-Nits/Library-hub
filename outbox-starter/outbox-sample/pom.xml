@@ -3,20 +3,26 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.libraryhub</groupId>
+    <groupId>io.github.nitesh123-nits</groupId>
     <artifactId>outbox-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.2.0-SNAPSHOT</version>
   </parent>
   <artifactId>outbox-sample</artifactId>
+  <name>Outbox and Inbox: a runnable demo</name>
+  <description>Demo of Outbox and Inbox.</description>
 
   <properties>
     <!-- A demo, not a library: never published. -->
     <maven.deploy.skip>true</maven.deploy.skip>
+    <central.skip>true</central.skip>
+    <gpg.skip>true</gpg.skip>
+    <maven.javadoc.skip>true</maven.javadoc.skip>
+    <maven.source.skip>true</maven.source.skip>
   </properties>
 
   <dependencies>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
-    <dependency><groupId>io.libraryhub</groupId><artifactId>outbox-spring-boot-starter</artifactId></dependency>
+    <dependency><groupId>io.github.nitesh123-nits</groupId><artifactId>outbox-spring-boot-starter</artifactId></dependency>
     <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>runtime</scope></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.testcontainers</groupId><artifactId>kafka</artifactId><scope>test</scope></dependency>

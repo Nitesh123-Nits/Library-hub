@@ -31,9 +31,9 @@ void onLoanEvent(ConsumerRecord<String, String> record) {
 
    ```xml
    <dependency>
-     <groupId>io.libraryhub</groupId>
+     <groupId>io.github.nitesh123-nits</groupId>
      <artifactId>outbox-spring-boot-starter</artifactId>
-     <version>0.1.0-SNAPSHOT</version>
+     <version>0.2.0</version>
    </dependency>
    ```
 
@@ -112,7 +112,7 @@ WHERE published_at_ms IS NULL AND attempts > 0 ORDER BY id;
 ```bash
 docker run -d -p 9092:9092 apache/kafka:3.9.1
 mvn clean install
-java -jar outbox-sample/target/outbox-sample-0.1.0-SNAPSHOT.jar
+java -jar outbox-sample/target/outbox-sample-0.2.0-SNAPSHOT.jar
 
 curl -X POST 'localhost:8080/loans/L-1/disburse?amount=50000'
 curl localhost:8080/ledger

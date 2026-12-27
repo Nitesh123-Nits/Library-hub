@@ -47,13 +47,13 @@ Libraries are published to GitHub Packages, which needs a token even for public 
    </repositories>
 
    <dependency>
-     <groupId>io.piishield</groupId>
+     <groupId>io.github.nitesh123-nits</groupId>
      <artifactId>pii-shield-spring-boot-starter</artifactId>
-     <version>0.1.0</version>
+     <version>0.2.0</version>
    </dependency>
    ```
 
-Without a token, build it locally: `cd pii-shield && mvn clean install`, then use version `0.1.0-SNAPSHOT`.
+Without a token, build it locally: `cd pii-shield && mvn clean install`, then use version `0.2.0-SNAPSHOT`.
 
 ## Add a library
 
@@ -62,8 +62,12 @@ Without a token, build it locally: `cd pii-shield && mvn clean install`, then us
 3. Release with a tag named `<folder>-v<version>`:
 
    ```bash
-   git tag pii-shield-v0.1.0 && git push origin pii-shield-v0.1.0
+   git tag pii-shield-v0.2.0 && git push origin pii-shield-v0.2.0
    ```
+
+## Releasing
+
+See [RELEASING.md](RELEASING.md).
 
 ## Licence
 
