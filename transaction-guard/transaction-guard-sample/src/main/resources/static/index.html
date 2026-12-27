@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Transaction Guard playground</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f5; --card:#fff; --ink:#1c2420; --dim:#5b665f; --line:#d9ded9; --accent:#0b6b4f; --warn:#a33a1f; --code:#eef1ee; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131816; --card:#1b221f; --ink:#e6ece8; --dim:#9aa79f; --line:#303a35; --accent:#5cc7a0; --warn:#f09477; --code:#121715; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:0 0 4px; } h3 { font-size:15px; margin:0; }
+  p { margin:0 0 12px; color:var(--dim); }
+  .time { font-size:32px; font-weight:700; margin:0; font-variant-numeric:tabular-nums; color:var(--ink); } button:disabled { opacity:.5; cursor:default; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:14px; }
+  label { font-size:14px; color:var(--dim); display:block; }
+  button { font:600 15px system-ui, sans-serif; padding:9px 16px; margin:0 8px 8px 0; border-radius:6px; border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer; }
+  button.main { background:var(--accent); color:var(--card); }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .results { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:12px; }
+  .results > div, .wide { min-width:0; } .results p, .wide p { font-size:14px; margin:0 0 6px; }
+  .wide { margin-top:16px; }
+  pre { margin:0; padding:12px; min-height:52px; background:var(--code); border-radius:6px; font:13px/1.55 ui-monospace, Consolas, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Transaction Guard playground</h1>
+  <p>20 customers ask for a loan at the same moment. The bank takes 0.3 seconds to answer, and the database pool has 5 connections.</p>
+  <section>
+    <div class="results">
+      <div>
+        <h2>Bank called inside the transaction</h2>
+        <p>Every waiting customer keeps a connection, so the others queue for one.</p>
+        <button class="main" data-way="inside">Run it</button>
+        <p class="time" id="inside" role="status">–</p>
+      </div>
+      <div>
+        <h2>Bank called outside it</h2>
+        <p>Two short transactions with the slow call between them.</p>
+        <button class="main" data-way="outside">Run it</button>
+        <p class="time" id="outside" role="status">–</p>
+      </div>
+    </div>
+    <div class="wide"><h3>What Transaction Guard reported</h3><p>The same text is in the application's log.</p><pre id="report"></pre></div>
+  </section>
+</main>
+<script>
+  const buttons = document.querySelectorAll('button');
+  const $ = id => document.getElementById(id);
+  buttons.forEach(button => button.addEventListener('click', async () => {
+    const way = button.dataset.way;
+    buttons.forEach(b => b.disabled = true);
+    $(way).textContent = 'Running…';
+    try {
+      const result = await (await fetch('/demo/' + way, { method: 'POST' })).json();
+      $(way).textContent = (result.millis / 1000).toFixed(1) + ' seconds';
+      $('report').textContent = result.warnings.join('\n\n') || 'Nothing: no connection was held during a remote call.';
+    } catch {
+      $(way).textContent = 'No answer. Is the application still running?';
+    }
+    buttons.forEach(b => b.disabled = false);
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+io.libraryhub.transactionguard.TransactionGuardAutoConfiguration
+io.libraryhub.transactionguard.HttpClientGuardAutoConfiguration
+io.libraryhub.transactionguard.WebClientGuardAutoConfiguration
+io.libraryhub.transactionguard.FeignGuardAutoConfiguration
+io.libraryhub.transactionguard.KafkaGuardAutoConfiguration
+io.libraryhub.transactionguard.MetricsGuardAutoConfiguration

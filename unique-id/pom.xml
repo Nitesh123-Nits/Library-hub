@@ -8,6 +8,13 @@
   <packaging>pom</packaging>
   <name>Unique ID</name>
 
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+    </license>
+  </licenses>
+
   <modules>
     <module>unique-id-core</module>
     <module>unique-id-spring-boot-starter</module>

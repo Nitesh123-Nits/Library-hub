@@ -12,6 +12,7 @@ with its own version, tests and README.
 | [audit-trail](audit-trail) | `@Audited` for services: who changed what, before and after, in the same transaction, with tamper detection | Java 17+, Spring Boot 3.x, MySQL or PostgreSQL |
 | [outbox-starter](outbox-starter) | Transactional outbox and inbox: Kafka events are never lost, and each is handled once | Java 17+, Spring Boot 3.x, Kafka, MySQL or PostgreSQL |
 | [unique-id](unique-id) | Unique IDs in the length you need, 4 to 128 characters; refuses lengths that are not safe | Java 17+; Spring Boot 3.x optional |
+| [transaction-guard](transaction-guard) | Fails your tests, and warns in production, when code calls another system while holding a database connection | Java 17+, Spring Boot 3.x |
 
 ## Try PII Shield in two minutes
 
@@ -63,3 +64,7 @@ Without a token, build it locally: `cd pii-shield && mvn clean install`, then us
    ```bash
    git tag pii-shield-v0.1.0 && git push origin pii-shield-v0.1.0
    ```
+
+## Licence
+
+Copyright 2026 Nitesh Kumar Sah. [Apache License 2.0](LICENSE). You may use, change and share these libraries, also in commercial software.
