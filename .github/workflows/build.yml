@@ -74,6 +74,7 @@ jobs:
       - name: Start the packaged sample
         run: |
           java -jar "$LIBRARY"/*-sample/target/*.jar > sample.log 2>&1 &
+          trap "kill $! 2> /dev/null" EXIT
           for _ in $(seq 60); do
             grep -q 'Started SampleApplication' sample.log && exit 0
             kill -0 $! 2> /dev/null || break
@@ -82,6 +83,9 @@ jobs:
           cat sample.log; exit 1
         env:
           LIBRARY: ${{ matrix.library }}
+      - name: Check the Docker demo, if the library has one
+        if: matrix.java == 17 && hashFiles(format('{0}/demo/check.sh', matrix.library)) != ''
+        run: ${{ matrix.library }}/demo/check.sh
       - name: Keep the runnable sample
         if: matrix.java == 17
         uses: actions/upload-artifact@v4

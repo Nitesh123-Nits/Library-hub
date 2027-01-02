@@ -1,0 +1,41 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+  filelog:
+    include: [/logs/*.log]
+    start_at: beginning
+    operators:
+      - type: json_parser
+        on_error: send_quiet
+      - type: move
+        from: attributes.service.name
+        to: resource["service.name"]
+        on_error: send_quiet
+      - type: remove # the line itself already holds everything else
+        field: attributes
+        on_error: send_quiet
+
+processors:
+  batch:
+    timeout: 1s
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp/tempo]
+    logs:
+      receivers: [filelog]
+      processors: [batch]
+      exporters: [otlphttp/loki]

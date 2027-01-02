@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: observability-playground
+  datasource:
+    url: jdbc:h2:mem:demo
+  kafka:
+    consumer:
+      group-id: ${spring.application.name}
+      auto-offset-reset: earliest
+
+server:
+  address: 127.0.0.1
+  port: 8080
+
+observability:
+  sampling: 1.0 # every trace, as this is a demo
+
+management:
+  tracing:
+    opentelemetry:
+      export:
+        schedule-delay: 1s # the default of 5s is better in production, but here someone is waiting
+
+demo:
+  payment-url: http://localhost:8080
+  kafka: false
+  grafana: ""

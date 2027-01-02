@@ -73,6 +73,7 @@ Types: `PAN AADHAAR MOBILE ACCOUNT_NUMBER CARD_NUMBER GOVERNMENT_ID EMAIL UPI_ID
 - **Appenders that do not write through a Logback encoder are not covered**, such as OpenTelemetry, Loki4j or socket
   appenders. A warning is logged at startup. Set `fail-on-uncovered-appender: true` in production.
 - **Traces, metrics, request-body dumps by gateways, and database columns** are out of scope.
+  For traces and metrics, add the [Observability Starter](../observability-starter), which uses these masking rules.
 - **Reloading `logback.xml` at runtime** (`scan="true"`) removes the masking until restart.
 - **Response masking covers Spring MVC with Jackson 2 JSON.** WebFlux, XML and plain `String` bodies are not masked.
 - `@Sensitive` numbers become JSON strings, and it cannot share a field with a custom `@JsonSerialize`.

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Observability playground</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f5; --card:#fff; --ink:#1c2420; --dim:#5b665f; --line:#d9ded9; --accent:#0b6b4f; --warn:#a33a1f; --code:#eef1ee; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131816; --card:#1b221f; --ink:#e6ece8; --dim:#9aa79f; --line:#303a35; --accent:#5cc7a0; --warn:#f09477; --code:#121715; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:0 0 4px; } h3 { font-size:15px; margin:0; }
+  p { margin:0 0 12px; color:var(--dim); }
+  .buttons { display:flex; flex-wrap:wrap; gap:8px; } #status { font-weight:600; margin:16px 0 4px; } #trace { font-family:ui-monospace,monospace; overflow-wrap:anywhere; }
+  #logs { list-style:none; margin:16px 0 0; padding:0; } #logs li { border-top:1px solid var(--line); padding:10px 0; } #logs small { display:block; color:var(--muted,inherit); opacity:.75; } #logs .ERROR { color:var(--warn); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:14px; }
+  label { font-size:14px; color:var(--dim); display:block; }
+  input, textarea { width:100%; margin-top:4px; padding:9px 10px; font:15px ui-monospace, Consolas, monospace; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:6px; }
+  textarea { min-height:120px; resize:vertical; }
+  button { font:600 15px system-ui, sans-serif; padding:9px 16px; margin:0 8px 8px 0; border-radius:6px; border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer; }
+  button.main { background:var(--accent); color:var(--card); }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .results { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:12px; }
+  .results > div, .wide { min-width:0; } .results p, .wide p { font-size:14px; margin:0 0 6px; }
+  .wide { margin-top:16px; }
+  pre { margin:0; padding:12px; min-height:52px; background:var(--code); border-radius:6px; font:13px/1.55 ui-monospace, Consolas, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Observability playground</h1>
+  <p>Each button sends one order. It goes through an order service, its database, a payment service and a background
+    thread. All of their log lines share one trace ID.</p>
+  <section>
+    <div class="buttons">
+      <button class="main" data-payment="ok">Normal order</button>
+      <button data-payment="slow">Slow payment</button>
+      <button data-payment="fail">Failing payment</button>
+    </div>
+    <div id="status" role="status">Press a button to start</div>
+    <div id="trace"></div>
+    <a id="grafana" target="_blank" rel="noopener" hidden>Open this trace in Grafana</a>
+    <p id="elsewhere" hidden>These are the lines of the order service. The payment service runs on its own: see its lines in
+      Grafana, with the log button next to each step of the trace.</p>
+    <ul id="logs"></ul>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const element = (tag, text, className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  const buttons = document.querySelectorAll('button');
+  let grafana = '';
+  const ready = fetch('/demo/info').then(r => r.json()).then(info => { grafana = info.grafana; }).catch(() => {});
+
+  function grafanaLink(traceId) {
+    const panes = { a: { datasource: 'tempo', queries: [{ refId: 'A', datasource: { type: 'tempo', uid: 'tempo' }, queryType: 'traceql', query: traceId }],
+      range: { from: 'now-1h', to: 'now' } } };
+    return `${grafana}/explore?schemaVersion=1&orgId=1&panes=${encodeURIComponent(JSON.stringify(panes))}`;
+  }
+
+  async function order(payment) {
+    buttons.forEach(b => { b.disabled = true; });
+    $('logs').replaceChildren();
+    $('trace').textContent = '';
+    $('grafana').hidden = true;
+    $('status').textContent = 'Waiting for the answer …';
+    try {
+      const start = performance.now();
+      const response = await fetch('/orders?payment=' + payment, { method: 'POST' });
+      const traceId = response.headers.get('X-Trace-Id');
+      $('status').textContent = `${response.ok ? 'Order done' : 'Order failed'} in ${Math.round(performance.now() - start)} ms`;
+      $('trace').textContent = 'X-Trace-Id: ' + traceId;
+      await ready;
+      if (grafana) {
+        $('grafana').href = grafanaLink(traceId);
+        $('grafana').hidden = false;
+        $('elsewhere').hidden = false;
+      }
+      await pause(300); // the background thread may still be writing
+      const lines = await (await fetch('/demo/logs/' + traceId)).json();
+      $('logs').append(...lines.map(line => {
+        const item = element('li', line.message, line.level);
+        item.append(element('small', `${new Date(line.time).toLocaleTimeString()}  ${line.logger}, thread ${line.thread}`));
+        return item;
+      }));
+    } catch {
+      $('status').textContent = 'No answer from the application. Is it still running?';
+    } finally {
+      buttons.forEach(b => { b.disabled = false; });
+    }
+  }
+  buttons.forEach(b => b.addEventListener('click', () => order(b.dataset.payment)));
+</script>
+</body>
+</html>

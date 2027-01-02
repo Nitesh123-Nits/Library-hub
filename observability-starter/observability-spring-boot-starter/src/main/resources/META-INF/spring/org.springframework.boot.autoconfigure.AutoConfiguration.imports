@@ -1,0 +1,4 @@
+io.libraryhub.observability.ObservabilityAutoConfiguration
+io.libraryhub.observability.HttpObservabilityAutoConfiguration
+io.libraryhub.observability.KafkaObservabilityAutoConfiguration
+io.libraryhub.observability.FeignObservabilityAutoConfiguration

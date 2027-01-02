@@ -14,8 +14,7 @@ with its own version, tests and README.
 | [unique-id](unique-id) | Unique IDs in the length you need, 4 to 128 characters; refuses lengths that are not safe | Java 17+; Spring Boot 3.x optional |
 | [transaction-guard](transaction-guard) | Fails your tests, and warns in production, when code calls another system while holding a database connection | Java 17+, Spring Boot 3.x |
 | [migration-guard](migration-guard) | Fails the build when a MySQL migration would lock a large table or break a rolling deployment | Java 17+, MySQL 8 |
-
-**Next:** [observability-starter](observability-starter/DESIGN.md), a design for metrics, traces and linked logs from one dependency. Not built yet.
+| [observability-starter](observability-starter) | One trace ID on every log line across services, traces, and metrics, from one dependency | Java 17+, Spring Boot 3.5 |
 
 ## Try PII Shield in two minutes
 

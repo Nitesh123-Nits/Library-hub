@@ -1,6 +1,6 @@
 # Observability Starter: design
 
-**Status:** proposed, not built yet. Checked against the source of Spring Boot 3.5.16, the version the other libraries are tested with.
+**Status:** built. This page explains the decisions; the [guide](README.md) explains how to use it. Checked against the source of Spring Boot 3.5.16, the version the other libraries are tested with.
 
 ## Goal
 
@@ -42,10 +42,10 @@ Spring Boot already contains most of this. The work left to every team is findin
 | `@Async` methods | **Trace is lost** | Kept |
 | `RestTemplate` bean made with `new` | **Trace is lost** | Kept |
 | Kafka and RabbitMQ | Off | On |
-| Feign clients | Needs one more library | Included when the service uses Feign |
+| Feign clients | **Trace is lost** without one more library | Kept |
 | Database queries | Needs another project | Included, without parameter values |
 | Health checks and metric scrapes | Fill up the traces | Left out |
-| Query strings of outgoing calls | **Stored in traces** | Removed |
+| Query strings of outgoing calls | **Stored in traces, and as Prometheus labels** if the code builds the address from strings | Removed from both |
 
 So this library is mostly defaults, plus a few small fixes. Spring, Micrometer and OpenTelemetry do the real work and keep being maintained by others.
 
@@ -122,8 +122,8 @@ JSON logs are off because adding a dependency must not change a log format that 
 This runs inside services that handle money, so these rules come before any feature.
 
 1. **It never breaks the service.** Traces are sent in the background. If the collector is slow or down, traces are dropped and requests carry on. The waiting line is limited (2,048 entries), so memory does not grow.
-2. **No customer data in traces.** Spring records the full address of outgoing calls, and a link such as `/kyc?pan=ABCDE1234F` would be stored in the trace. Query strings are removed, and the values passed to prepared SQL statements are not recorded. That leaves values inside a path (`/customers/ABCDE1234F`), written into the SQL text, or in an error message. PII Shield masks those when the service uses it, so use both.
-3. **No customer data in metrics.** Labels use `/orders/{id}`, never `/orders/8812`. That also stops Prometheus from running out of memory.
+2. **No customer data in traces.** Spring records the full address of outgoing calls, and a link such as `/kyc?pan=ABCPE1234F` would be stored in the trace. Query strings are removed, and the values passed to prepared SQL statements are not recorded. That leaves values inside a path (`/customers/ABCPE1234F`), written into the SQL text, or in an error message. PII Shield masks those when the service uses it, so use both.
+3. **No customer data in metrics.** Incoming requests are labelled `/orders/{id}`. Outgoing ones are too if the code uses a template, `getForObject("/orders/{id}", ..., id)`. If it builds the address from strings, the query is cut off and PII Shield masks the rest.
 4. **Only health and metrics are opened.** Not `env`, `heapdump` or `loggers`. If the service is reachable from the internet, `/actuator` must still be blocked at the gateway.
 5. **The trace ID gives no access to anything.** It is random and only useful to people who can open Grafana.
 
@@ -132,10 +132,9 @@ This runs inside services that handle money, so these rules come before any feat
 A trace that stops halfway is worse than none, because people trust it. So the service writes a short summary at startup:
 
 ```
-Observability: traces to http://otel-collector:4318 (10%), metrics on /actuator/prometheus
-  on:      web, RestTemplate, Kafka, database, @Async, @Scheduled
-  check:   spring.application.name is not set, so this service will show up as "unknown_service"
-  check:   two TaskDecorator beans exist, so @Async methods may lose the trace
+INFO  Observability: trace IDs in logs, traces of 10% of requests sent to http://otel-collector:4318/v1/traces
+WARN  Observability: log appender 'FILE' does not write the trace ID. Add %X{traceId:-} to its pattern in your Logback file
+WARN  Observability: the trace is lost in ExecutorService 'pool'. Use a ThreadPoolTaskExecutor bean instead, or wrap it: ...
 ```
 
 ## What it will not do
@@ -150,32 +149,13 @@ Observability: traces to http://otel-collector:4318 (10%), metrics on /actuator/
 
 - **More metrics.** Every endpoint and status gets one series per time bucket. That is why the buckets are few and fixed.
 - **More traces.** Storage grows with traffic times `sampling`, and with the number of queries per request.
-- **A little time per request.** To be measured in the build and published in the README, not guessed here.
+- **A little time per request.** Measured: about 0.025 ms. See the guide.
 
-## Build plan
+## Decided, and still open
 
-| Step | Result |
-|---|---|
-| 1. Core | Dependencies, defaults, settings, startup summary |
-| 2. Gaps | `@Async`, `RestTemplate`, Kafka, RabbitMQ, Feign, database |
-| 3. Safety | Query strings removed, PII Shield connected, actuator calls left out, agent detected |
-| 4. Demo | Two small services and Kafka, with Collector, Grafana, Tempo, Loki and Prometheus, started by one `docker compose up`. Buttons for a normal call, an async call, an error and a slow query |
-| 5. Guide | README with setup, settings and limits |
-
-**It is done when automated tests show that:**
-
-- one trace ID covers HTTP, `@Async`, database and a real Kafka broker, across two services
-- with the collector stopped, or accepting connections and never answering, requests stay fast
-- a PAN in a query string or an SQL parameter never appears in an exported trace, and with PII Shield neither does one in a path, SQL text or error message
-- a service's own settings win over every default
-- a service without Kafka, a database or Feign starts normally
-- requests whose trace is not sent still have a trace ID in their logs
-
-## Open points
-
-1. **Spring Boot version.** Free support for 3.5 ended in June 2026, and Spring Boot 4 renamed some of these properties. Proposal: build for 3.5 first, like the other libraries, and then support 4.
-2. **Another agent.** If services already run Datadog, Dynatrace, New Relic or similar, use that agent or this library, not both.
-3. **Our own outbox library.** It sends events later, from another thread, so the trace ends there. Fixing that means storing the trace ID with each event. Proposal: a separate step afterwards.
+1. **Spring Boot 3.5 first,** as that is what the services run. Its free support ended in June 2026, and Spring Boot 4 renamed some of these properties, so version 4 comes next.
+2. **No other agent** is in use, so there is no conflict. The library still checks for the OpenTelemetry agent.
+3. **Open: our own outbox library.** It sends events later, from another thread, so the trace ends there. Fixing that means storing the trace ID with each event. A separate step.
 
 ## References
 
