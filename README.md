@@ -15,6 +15,8 @@ with its own version, tests and README.
 | [transaction-guard](transaction-guard) | Fails your tests, and warns in production, when code calls another system while holding a database connection | Java 17+, Spring Boot 3.x |
 | [migration-guard](migration-guard) | Fails the build when a MySQL migration would lock a large table or break a rolling deployment | Java 17+, MySQL 8 |
 
+**Next:** [observability-starter](observability-starter/DESIGN.md), a design for metrics, traces and linked logs from one dependency. Not built yet.
+
 ## Try PII Shield in two minutes
 
 Download `pii-shield-playground.jar` from the latest PII Shield [release](https://github.com/Nitesh123-Nits/library-hub/releases)
