@@ -1,6 +1,7 @@
 package io.libraryhub.observability;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.LoggerFactory;
@@ -8,6 +9,7 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.logging.LoggingSystemProperty;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -40,6 +42,12 @@ class SetupTest {
 
     private ConfigurableApplicationContext app;
 
+    /** An application that another test left running would keep its logging setup in place. */
+    @BeforeEach
+    void resetLogging() {
+        LoggingSystem.get(getClass().getClassLoader()).cleanUp();
+    }
+
     @AfterEach
     void stop() {
         if (app != null) {
@@ -66,6 +74,16 @@ class SetupTest {
         String traceId = call().getHeaders().getFirst("X-Trace-Id");
 
         assertThat(line(output, "hello from the service")).startsWith("{").contains("\"traceId\":\"" + traceId + "\"", "\"name\":\"loans\"");
+        assertThat(output).doesNotContain("does not write the trace ID");
+    }
+
+    @Test
+    void theLogbackFileOfTheGuideWorks(CapturedOutput output) {
+        start("spring.application.name=loans", "logging.config=classpath:guide-logback.xml");
+        String traceId = call().getHeaders().getFirst("X-Trace-Id");
+
+        assertThat(output.getOut().lines().filter(line -> line.contains("hello from the service")))
+                .hasSize(2).anyMatch(line -> line.contains("[" + traceId + "]")).anyMatch(line -> line.contains("\"traceId\":\"" + traceId + "\""));
         assertThat(output).doesNotContain("does not write the trace ID");
     }
 

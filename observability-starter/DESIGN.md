@@ -1,6 +1,6 @@
 # Observability Starter: design
 
-**Status:** built. This page explains the decisions; the [guide](README.md) explains how to use it. Checked against the source of Spring Boot 3.5.16, the version the other libraries are tested with.
+**Status:** built. This page explains the decisions; the [guide](GUIDE.md) explains how to use it. Checked against the source of Spring Boot 3.5.16, the version the other libraries are tested with.
 
 ## Goal
 

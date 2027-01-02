@@ -4,7 +4,9 @@ One dependency, and every log line of a request carries the same **trace ID**, i
 Search for that ID in Grafana and you see the whole story of one request, instead of scattered lines.
 
 Add one setting, and you also get traces: a timeline that shows which service, query or Kafka message was slow or failed.
-Java 17+, Spring Boot 3.5. [Why it is built this way](DESIGN.md)
+Java 17+, Spring Boot 3.5.
+
+**[Full guide](GUIDE.md)**: setup, incidents, traces, metrics, every limit with its fix, and troubleshooting. [Design](DESIGN.md): why it is built this way.
 
 ```
 order-service    INFO  Order received                                  traceId 4bf92f35...
@@ -104,11 +106,10 @@ Logs themselves are not changed by this library. PII Shield masks those.
 
 ## Limits: read before relying on it
 
-- **Threads you start yourself lose the ID:** `CompletableFuture.supplyAsync(...)` without an executor, or `new Thread()`.
-  Pass a `ThreadPoolTaskExecutor` bean: `supplyAsync(task, executor)`.
+- **`CompletableFuture.supplyAsync()` without an executor loses the ID.** Pass an executor bean. [How](GUIDE.md#completablefuturesupplyasync-without-an-executor-loses-the-id)
 - **Clients created inside a method** with `new RestTemplate()` are not seen. Make them beans.
-- **Kafka batch listeners** start without an ID, as Spring Kafka cannot trace a batch. You are warned at startup.
-- **The [outbox starter](../outbox-starter)** sends events later, from another thread. The trace ends there for now.
+- **Kafka batch listeners start without the ID.** Continue it for each record. [How](GUIDE.md#kafka-batch-listeners-start-without-the-id)
+- **Events sent through our [outbox library](../outbox-starter) don't carry it yet.** Save it with the event, one more argument. [How](GUIDE.md#events-sent-through-our-outbox-library-dont-carry-it-yet)
 - **Only 10% of traces are sent,** so a failed request may have logs but no trace. Raise `sampling` if your storage allows.
 - **Callers can send their own trace ID** (`traceparent` header), and ask for the trace to be stored. Remove that header
   at your gateway for requests from the internet.
@@ -141,4 +142,5 @@ docker compose up --build
 ```
 
 Open http://localhost:8080, press a button, and follow the link to the trace in Grafana. If a part is missing, press
-refresh: traces arrive a few seconds later. From there you can jump to the log lines. The dashboard is at http://localhost:3000. Stop it with `docker compose down --volumes`.
+refresh: traces arrive a few seconds later. From there you can jump to the log
+lines. The dashboard is at http://localhost:3000. Stop it with `docker compose down --volumes`.
